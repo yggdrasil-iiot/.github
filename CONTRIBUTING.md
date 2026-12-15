@@ -9,6 +9,7 @@
 ## 2. Language
 
 - Commit subjects, commit messages, pull request titles, and pull request bodies are written in English.
+- Each repository's top-level `README.md` and the organization profile (`profile/README.md`) are written in Korean; other documents keep the language they were written in.
 
 ## 3. Branches and pull requests
 
