@@ -41,7 +41,7 @@ Yggdrasil(위그드라실)은 설비 현장(OT)에서 통합 네임스페이스(
 | **Muninn** | [yggdrasil-iiot/muninn](https://github.com/yggdrasil-iiot/muninn) | **북향 UNS 데이터 피더 (Northbound Feed)**: 거버넌스를 통과한 설비 정의의 바이트 출처를 암호학적으로 검증하고, Sparkplug B NBIRTH를 발행하며, 매 텔레메트리 샘플의 스키마 적합성을 송출 검증(Egress Validation)하여 UNS로 스트리밍. |
 | **Huginn** | [yggdrasil-iiot/huginn](https://github.com/yggdrasil-iiot/huginn) | **수동 관측 및 트래픽 대조 (Observation & Reconciliation)**: 미러링된 pcap 패킷에서 Modbus/TCP 및 S7comm 제어 프로토콜을 바이트 단위로 해독하여 선언된 통신 정책과 비교, 게이트를 우회한 미선언 통신을 적발. |
 | **Vor** | [yggdrasil-iiot/vor](https://github.com/yggdrasil-iiot/vor) | **거버넌스 에이전트 인터페이스 (Governed Agent Interface)**: 단일 도구 `read_governed`를 갖춘 MCP 서버로 발행된 Bifrost 릴리스와 실시간 Muninn 샘플에 묶인 값 또는 결정론적 거절 응답을 반환하며, 내장 LLM 없이 MCP 호스트가 추론을 전담. `vor-propose`로 AI 에이전트의 제어 명령 제안에 서명하여 Bifrost 승인과 Heimdall로 전달. |
-| **Forseti** | [yggdrasil-iiot/forseti](https://github.com/yggdrasil-iiot/forseti) | **이벤트 시간 결합 및 품질 판정 (Event-Time Join & Quality Judgement)**: 이벤트 시간 기준으로 공정 샘플과 스테이션 점유를 결합하고 지연 도착한 품질 이상을 그 증거와 대조 판정하여 영향받은 단품을 특정. 단일 게이트 배후에서 Apache Flink와 Kafka Streams 양쪽으로 계획 중이며 공장 쓰기 경로는 두지 않는 사양 및 계획 단계로, 저장소에 코드는 아직 없음. |
+| **Forseti** | [yggdrasil-iiot/forseti](https://github.com/yggdrasil-iiot/forseti) | **이벤트 시간 결합 및 품질 판정 (Event-Time Join & Quality Judgement)**: 이벤트 시간 기준으로 공정 샘플과 스테이션 점유를 결합하고 지연 도착한 품질 이상을 그 증거와 대조 판정하여 영향받은 단품을 특정. 코어 레퍼런스 하네스, 독립 Python 오라클, Apache Flink 엔진(1·2단계 잡), 게이트(코어 어서션 82건, Flink 어서션 66건)가 구현되어 있으며, Kafka Streams 어댑터는 계획 중이고 공장 쓰기 경로는 두지 않음. |
 | **Hermod** | [yggdrasil-iiot/hermod](https://github.com/yggdrasil-iiot/hermod) | **IT/OT 트랜잭션 사가 플랫폼 (Durable Saga Platform)**: Temporal과 Conductor에서 구동되는 엔진 중립·계약 기반 IT/OT 통합 듀러블 사가 플랫폼으로, 블록 계약에서 멱등성, 사가 보상, 사람 승인 게이트를 도출. 기본 적용 경로는 Heimdall을 거쳐 Sparkplug B NCMD로 쓰기를 전달. |
 
 각 제품별 최근 완료 내역과 차기 과제, 어떤 조건에서 무엇이 유예되는지, 설계상 제외된 항목은 [ROADMAP.md](https://github.com/yggdrasil-iiot/.github/blob/master/ROADMAP.md)에서 확인할 수 있습니다.
@@ -61,12 +61,12 @@ Yggdrasil 저장소 다섯(Bifrost·Mimir·Tyr·Muninn·Huginn)과 이 프로필
    `4-eyes 승인` → `해시 체인 불변 원장` → `이중 Ed25519 서명 + 서명된 헤드` → `기본 거부 메이커-체커 인가` → `외부 증인 앵커(External Witness) 대조 크로스체크`.  
    이로써 악의적인 내부자의 과거 버전 롤백 공격을 즉각 감지하며, `REQUIRE_SIGNED_ACTIVATION` 및 `REQUIRE_ANCHORED_ACTIVATION` 플래그를 활성화한 경우(두 플래그는 기본값이 꺼짐) 런타임 데몬(Heimdall)은 버전 무결성이 훼손되면 폐쇄형 실패(Fail-Closed)하여 설비 바인딩을 거부합니다.
 4. **실제 공개 캡처(PCAP) 대조 검증**:  
-   공개 4SICS ICS 랩 캡처 3건의 Huginn 해독 결과를 **tshark**와 대조하여 S7comm 요청(ROSCTR 1) 개수가 세 캡처 모두 **23,732 / 86,403 / 53,217건**으로 일치함을 확인했습니다. 응답(Modbus 49,786건, S7 163,351건)은 관찰로 생성하지 않으며(0건), 캡처별 미관측 바이트(2.4% / 0.3% / 0.0%)를 보고서에 숫자로 남김. 시험용 정책 대조 시 미등록 호스트의 S7 PLC 쓰기(23건)와 Modbus 장치 식별 스캔(11건)을 위반으로 보고하였고, 실제 캡처 회귀 시험 7건은 캡처를 재배포하지 않아 CI에서 건너뛰므로(242건 중 235건 실행) 위 수치는 로컬 실행 기록이며, PLC 제어 계열과 비표준 포트 우회는 합성 캡처로만 검증했습니다.
+   공개 4SICS ICS 랩 캡처 3건의 Huginn 해독 결과를 **tshark**와 대조하여 S7comm 요청(ROSCTR 1) 개수가 세 캡처 모두 **23,732 / 86,403 / 53,217건**으로 일치함을 확인했습니다. 응답(Modbus 49,786건, S7 163,351건)은 관찰로 생성하지 않으며(0건), 캡처별 미관측 바이트(2.4% / 0.3% / 0.0%)를 보고서에 숫자로 남김. 시험용 정책 대조 시 미등록 호스트의 S7 PLC 쓰기(23건)와 Modbus 장치 식별 스캔(11건)을 위반으로 보고하였고, 실제 캡처 회귀 시험 10건(4SICS 캡처 7건, Zeek-on-4SICS 3건)은 캡처를 재배포하지 않아 CI에서 건너뛰므로(313건 중 303건 실행) 위 수치는 로컬 실행 기록이며, PLC 제어 계열과 비표준 포트 우회는 합성 캡처로만 검증했습니다.
 5. **가동 중인 기존 공장을 위한 단계적 도입 전략**:  
-   - **기록 전용 모드 실증**: 운영 중인 라인을 멈추지 않고 시스템을 도입할 수 있도록, 런타임 엣지에 모든 판정을 기록하되 명령을 차단하지 않는 `ENFORCEMENT_LOG_ONLY` 모드를 탑재하고 실제 브로커 및 OPC UA 서버와 연동하여 안전성을 실증하였습니다.  
+   - **기록 전용 모드 실증**: 운영 중인 라인을 멈추지 않고 시스템을 도입할 수 있도록, 런타임 엣지에 모든 판정을 기록하되 명령을 차단하지 않는 `ENFORCEMENT_LOG_ONLY` 모드를 탑재하고 HiveMQ CE 브로커 및 저장소 자체 OPC UA 시뮬레이터(벤더 서버 아님)와 연동하여 `run-ncmd-runtime-gate.sh`(T4/T5)로 로그 전용 모드를 실증하였습니다.  
    - **관찰 단계 0과 적용 단계 1~6 롤아웃 절차 규격화 (공장 실행 이력 없음 · 코드 유도 추론)**: 안전한 단계적 도입을 위한 관찰 단계 0과 적용 단계 1~6 롤아웃 절차와 단계별 중단 기준(Abort Criteria)을 [`bifrost/docs/ADOPTION.md`](https://github.com/yggdrasil-iiot/bifrost/blob/main/docs/ADOPTION.md)에 정리하였습니다(단, 본 절차는 실제 공장 라인에서 실행된 이력은 없으며 코드베이스 분석에서 유도된 엔지니어링 추론 모델입니다).
 6. **주장이 아닌 실측 기반 확장성 벤치마크**:  
-   원장 증가율, 엔트리당 암호학적 검증 비용, 2개 앵커 저장소 및 100개 사이트 연합 감사(Federated Audit) 성능을 [`bifrost/docs/ENTERPRISE.md`](https://github.com/yggdrasil-iiot/bifrost/blob/main/docs/ENTERPRISE.md) §11에 실측치로 투명하게 공개하였으며, 목표를 달성하지 못한 벤치마크 결과 또한 삭제하지 않고 실패로 명시하였습니다.
+   원장 증가율, 엔트리당 암호학적 검증 비용, 2개 앵커 저장소 및 100개 사이트 연합 감사(Federated Audit) 성능을 [`bifrost/docs/ENTERPRISE.md`](https://github.com/yggdrasil-iiot/bifrost/blob/main/docs/ENTERPRISE.md) §11에 실측치로 투명하게 공개하였으며, §11은 목표치를 두지 않고 실측값만 발행하며, 사용할 수 없는 측정값(래더 타이밍 역전, 폐기된 첫 실행)도 삭제하지 않고 사유와 함께 명시하였습니다.
 7. **재현 가능한 실행 게이트 완비**:  
    본 플랫폼의 핵심 런타임 및 아키텍처 클레임은 단순한 단위 테스트가 아닌 실제 컨테이너 환경에서 검증 가능한 **엔지니어링 통합 게이트 스크립트**(`run-yggdrasil-spine-gate.sh`, `run-yggdrasil-full-loop-gate.sh`, `run-anchored-activation-gate.sh`, `run-ncmd-runtime-gate.sh`)로 뒷받침됩니다. (유일한 예외는 롤아웃 순서 규격으로, 이는 게이트 산출물이 아니라 코드에서 유도된 엔지니어링 추론이며 그 문서에 명시되어 있습니다).
 
@@ -74,7 +74,7 @@ Yggdrasil 저장소 다섯(Bifrost·Mimir·Tyr·Muninn·Huginn)과 이 프로필
 
 ## 3. 기술 스택 및 아키텍처 표준
 
-- **런타임 환경**: Java 17 LTS, Maven 멀티모듈 아키텍처
+- **런타임 환경**: Java 17 + Maven(Bifrost, Mimir, Muninn, Huginn, Forseti); JVM 21 기반 Kotlin + Gradle(Hermod); Python(Tyr, Vor 3.11+)
 - **산업 표준 통신 프로토콜**:
   - **OPC UA**: Eclipse Milo (서버 브라우징, 노드 읽기/쓰기 인가 어댑터)
   - **Sparkplug B**: Eclipse Tahu (v3.0.0 명세 호환 페이로드 인코딩/디코딩)
