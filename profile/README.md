@@ -43,6 +43,7 @@ Yggdrasil(위그드라실)은 설비 현장(OT)에서 통합 네임스페이스(
 | **Vor** | [yggdrasil-iiot/vor](https://github.com/yggdrasil-iiot/vor) | **거버넌스 에이전트 인터페이스 (Governed Agent Interface)**: 단일 도구 `read_governed`를 갖춘 MCP 서버로 발행된 Bifrost 릴리스와 실시간 Muninn 샘플에 묶인 값 또는 결정론적 거절 응답을 반환하며, 내장 LLM 없이 MCP 호스트가 추론을 전담. `vor-propose`로 AI 에이전트의 제어 명령 제안에 서명하여 Bifrost 승인과 Heimdall로 전달. |
 | **Forseti** | [yggdrasil-iiot/forseti](https://github.com/yggdrasil-iiot/forseti) | **이벤트 시간 결합 및 품질 판정 (Event-Time Join & Quality Judgement)**: 이벤트 시간 기준으로 공정 샘플과 스테이션 점유를 결합하고 지연 도착한 품질 이상을 그 증거와 대조 판정하여 영향받은 단품을 특정. 코어 레퍼런스 하네스, 독립 Python 오라클, Apache Flink 엔진(1·2단계 잡), 게이트(코어 어서션 82건, Flink 어서션 66건)가 구현되어 있으며, Kafka Streams 어댑터는 계획 중이고 공장 쓰기 경로는 두지 않음. |
 | **Hermod** | [yggdrasil-iiot/hermod](https://github.com/yggdrasil-iiot/hermod) | **IT/OT 트랜잭션 사가 플랫폼 (Durable Saga Platform)**: Temporal과 Conductor에서 구동되는 엔진 중립·계약 기반 IT/OT 통합 듀러블 사가 플랫폼으로, 블록 계약에서 멱등성, 사가 보상, 사람 승인 게이트를 도출. 기본 적용 경로는 Heimdall을 거쳐 Sparkplug B NCMD로 쓰기를 전달. |
+| **yggdrasil-integration** | [yggdrasil-iiot/yggdrasil-integration](https://github.com/yggdrasil-iiot/yggdrasil-integration) | **통합 실행 (Integration Runs)**: 여러 제품 저장소에 걸친 통합 항목을 대상으로, `stack-lock.json`에 제품 커밋과 이미지 다이제스트를 고정하고 각 제품의 jar, CLI, HTTP API를 블랙박스로 실행합니다. 제품 저장소는 이 저장소를 호출하지 않고 제품 코드도 공유하지 않으며, E12 릴리스 후보는 잠금 하나로 E01~E11을 실행합니다. |
 
 각 제품별 최근 완료 내역과 차기 과제, 어떤 조건에서 무엇이 유예되는지, 설계상 제외된 항목은 [ROADMAP.md](https://github.com/yggdrasil-iiot/.github/blob/master/ROADMAP.md)에서 확인할 수 있습니다.
 
