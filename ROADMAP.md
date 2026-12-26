@@ -1,5 +1,5 @@
 # Yggdrasil 로드맵
-기준일 2026-12-22.
+기준일 2026-12-27.
 
 ## 이 문서를 읽는 법
 
@@ -26,6 +26,8 @@
 | Vor | MCP 서버 및 에이전트 명령 제안 서명. | [yggdrasil-iiot/vor](https://github.com/yggdrasil-iiot/vor) |
 | Forseti | 공정 샘플과 스테이션 점유 결합, 품질 사고 영향 단위 판정. | [yggdrasil-iiot/forseti](https://github.com/yggdrasil-iiot/forseti) |
 | Hermod | 엔진 중립, 계약 기반 durable saga 플랫폼으로 IT/OT 통합 트랜잭션 관리. | [yggdrasil-iiot/hermod](https://github.com/yggdrasil-iiot/hermod) |
+| Sindri | 작은 MES. 작업지시, 스테이션 점유, 품질 사건, 자재 계보 기록과 작업 허가 발급 | [yggdrasil-iiot/sindri](https://github.com/yggdrasil-iiot/sindri) |
+| Idavoll | 공장 3D 장면(OpenUSD)의 설비가 Bifrost에서 승인된 정의와 맞는지 검사하고 웹 브라우저에서 보여 주는 뷰어 | [yggdrasil-iiot/idavoll](https://github.com/yggdrasil-iiot/idavoll) |
 
 ## 흐름별 현황
 
@@ -46,9 +48,20 @@ Forseti 구현 단계:
 
 [yggdrasil-iiot/yggdrasil-integration](https://github.com/yggdrasil-iiot/yggdrasil-integration)은 `stack-lock.json`에 제품 커밋과 이미지 다이제스트를 고정하고 각 제품의 jar, CLI, HTTP API를 블랙박스로 실행한다. 제품 저장소는 이 저장소를 호출하지 않으며, 이 저장소에는 계약 원본과 제품 코드가 없다. 2026-12-16에는 Bifrost, Muninn, Hermod, 트윈에 걸친 서명 시험 자료 E11이 추가됐다. E12 릴리스 후보는 잠금 하나로 E01~E11 11개 항목을 실행하며, 2026-12-20에 갱신한 잠금(Tyr·Bifrost P4-F D단계)에서는 E02 교차 연결을 포함해 11개 항목이 모두 통과한다.
 
+게이트 세 개를 추가했다 (2026-12-27). E14는 Sindri가 내보낸 기록으로 Forseti가 영향 차량을 판정하는 경로를 확인한다. E15는 작업지시가 없는 체결 프로그램 변경 명령을 Heimdall이 거절하고, 작업지시가 있으면 적용하는지 확인한다. E16은 체결기 100대 라인을 설비 대장에서 시작해 명령이 적용되는 상태까지 올리고, 걸린 시간과 사람이 고친 칸 수를 기록한다.
+
+사이트 도입:
+
+라인 하나를 올리는 순서는 다음과 같다.
+
+1. Tyr이 설비 대장(CSV)과 설비 유형 정의로 제출 묶음을 만든다.
+2. Mimir의 `preflight`가 묶음을 실행 중인 서버와 대조해 틀린 주소와 인증서를 짚는다.
+3. Bifrost가 승인하고 발행한다.
+4. Bifrost의 `gates edge-kit`이 발행본에서 엣지 설치 폴더를 만들고 점검한다. 권한 표는 빈 채로 나오며 사람이 채운다.
+
 Tyr 종료:
 
-Tyr는 2026-12-20에 P4-F A~D단계를 마쳤고, 2026-12-21에 개발을 중단했다. 계획에 남은 미결 항목은 실제 제품 자료나 실제 현장·운영 환경이 필요하거나 범위 밖으로 남겨 둔 일반화 항목이어서 일부러 열어 두었다. 자세한 내용은 [docs/CLOSURE.md](https://github.com/yggdrasil-iiot/tyr/blob/main/docs/CLOSURE.md)에 있다.
+Tyr는 2026-12-20에 P4-F A~D단계를 마쳤고, 2026-12-21에 개발을 중단했다. 계획에 남은 미결 항목은 실제 제품 자료나 실제 현장·운영 환경이 필요하거나 범위 밖으로 남겨 둔 일반화 항목이어서 일부러 열어 두었다. 자세한 내용은 [docs/CLOSURE.md](https://github.com/yggdrasil-iiot/tyr/blob/main/docs/CLOSURE.md)에 있다. 종료 뒤 매핑 계약 2.30.0·2.31.0 지원과 설비 대장에서 라인 작업본을 만드는 명령을 추가했다 (2026-12-26~27).
 
 ## 제품별 로드맵
 
@@ -69,6 +82,10 @@ Tyr는 2026-12-20에 P4-F A~D단계를 마쳤고, 2026-12-21에 개발을 중단
 - B2 서명 픽스처 생성기: 서명된 Muninn UDT·계층 픽스처, HiveMQ CE 고정 (2026-12-15~17).
 - Huginn 연동 케이스 HU-01·HU-02, 합성 캡처와 CI (2026-12-16).
 - Tyr 매핑 계약 2.28.0·2.29.0: Tyr 해석 근거 수신과 자체 코드 검증, 지원 규칙으로 2.29.0 허용 (P4-F D2a, D2b) (2026-12-17~20).
+- 매핑 계약 2.30.0 장면 대응표(`scene-binding`) (2026-12-26).
+- 매핑 계약 2.31.0 작업지시 요구, 명령 제안 v3, 작업지시 없는 명령을 `command.workorder.required`로 거절하는 게이트 (2026-12-27).
+- 명령 판정 속도 개선 및 동시 명령을 대상 설비별로 처리하는 Heimdall 수정 (2026-12-27).
+- 발행본에서 엣지 설치 폴더를 만드는 `gates edge-kit`, [docs/EDGE-KIT.md](https://github.com/yggdrasil-iiot/bifrost/blob/main/docs/EDGE-KIT.md) (2026-12-27).
 
 **지금·다음**
 - Forseti 9단계 문서(`ENTERPRISE.md`, `INTEGRATION.md`).
@@ -104,6 +121,7 @@ Tyr는 2026-12-20에 P4-F A~D단계를 마쳤고, 2026-12-21에 개발을 중단
 - 모르는 제품 버전 거부(`--product-version`), 브라우징 시 NodeId와 namespace URI 보존 (2026-10-30).
 - [VENDOR-INTERPRETATION.md](https://github.com/yggdrasil-iiot/mimir/blob/master/docs/VENDOR-INTERPRETATION.md)에 제3자 내보내기 10건의 정확도 공개.
 - MI-01과 MI-02의 Mimir 측 P2 회귀 게이트 `scripts/run-p2-regression-gate.sh`, CI 마지막 단계 실행 (2026-12-16~17).
+- 제출 묶음을 실행 중인 OPC UA 서버와 대조하는 `preflight` (2026-12-27).
 
 **지금·다음**
 - Bifrost와의 대사 연결.
@@ -130,6 +148,8 @@ PLC별 접근 정의와 상위 의미의 매핑을 작성하고 검토하는 작
 - 제출 시 미지원 시간 정책 거부, Mimir·Tyr 간 E02 발행 체인 검증 (2026-12-16~17).
 - P4-F A~D단계: 해석 사이드카, 생성 계약 2.3.0~2.16.0, 해석·체인 화면, 와이어 2.29.0 해석 근거, 저장된 후보 1건 채택·제출 (2026-12-17~20).
 - 종료 기록 [docs/CLOSURE.md](https://github.com/yggdrasil-iiot/tyr/blob/main/docs/CLOSURE.md) (2026-12-21).
+- 매핑 계약 2.30.0·2.31.0 지원 (2026-12-26~27).
+- 설비 대장에서 라인 작업본과 제출 묶음 생성 (2026-12-27).
 
 **보류 (재개 조건)**
 - P4-F E단계(제품 해석기, Mimir 작업)와 F단계(현장 가치 검증) (재개 조건: 실제 제품 자료와 현장).
@@ -149,14 +169,17 @@ PLC별 접근 정의와 상위 의미의 매핑을 작성하고 검토하는 작
 - 입력별로 이름을 지정해 허용하지 않으면 미서명 입력 기본 거부 (2026-12-15).
 - Q-wire v1 계약과 명시된 결측값 전송 (2026-12-15~16).
 - CI의 서명된 Bifrost 입력·헤드 하한 E03 게이트, 발행·쓰기 전 비-UDT 정의 거부 (2026-12-16~17).
+- `--reconnect` 지정 시 브로커 연결이 끊겨도 세션 샘플링 유지·재연결 및 Q-wire v2 샘플 번호 부여 (2026-12-25).
+- `--store` 지정 시 샘플을 디스크에 보관해 장애 중 미전달 샘플 재전송, `--confirm` 지정 시 별도 프로세스가 Kafka에 저장된 샘플을 알리면 나머지 재전송. `--store`는 재시작 사이 `bdSeq`도 유지 (2026-12-25).
 
 **보류 (재개 조건)**
-- 재시작 사이 `bdSeq` 유지 (후보).
 - [Muninn README](https://github.com/yggdrasil-iiot/muninn/blob/master/README.md)에 명시된 현재 한계:
-  - 브로커 연결을 잃으면 스스로 다시 연결하지 않음 (감독 프로세스가 재시작).
-  - 저장 후 전달(store-and-forward) 없음.
+  - 재연결, 디스크 저장·재전송, 저장 확인은 모두 기본 비활성화이며 모든 현재값 소비자가 재전송 표시를 구분할 수 있을 때만 활성화.
   - 송출 검증은 구조와 타입까지이며, 범위 검증은 하지 않음.
   - 출처 검증은 기본으로 Bifrost 발행자 증명을 요구하지만, Bifrost 활성화 원장에서 활성화된 버전인지는 확인하지 않음.
+- [재연결·재전송 설계서](https://github.com/yggdrasil-iiot/muninn/blob/master/docs/design/2026-12-24-reconnect-store-forward.md)에 명시된 현재 한계:
+  - Muninn 자체가 중단된 구간의 샘플 미복구.
+  - 브로커 큐 크기와 저장소 한도는 현장 실측이 아닌 초기값.
 
 ### Huginn
 
@@ -190,6 +213,7 @@ MCP 서버. 도구는 `read_governed` 하나다. 발행된 Bifrost 릴리스에 
 - 유한하지 않은 샘플 값 `invalid-value`로 거부, Q-wire 결측값 읽기 및 거부 (2026-12-15~16).
 - Vor 게이트 E04: 승인된 매핑·rebirth 검증 및 전체 서명 실행 (2026-12-16).
 - E06 품질 게이트 `scripts/e06_quality_gate.py` 및 CI 워크플로 (2026-12-16).
+- Q-wire v2 재전송 샘플을 현재값 캐시에서 제외 (2026-12-24).
 
 **지금·다음**
 - M3(Mimir의 Method 정의 도출) 전망.
@@ -215,12 +239,18 @@ MCP 서버. 도구는 `read_governed` 하나다. 발행된 Bifrost 릴리스에 
 - 6단계 Flink 어댑터 PR 4~7: Flink 잡, 주입과 대조군, 재시작 주입과 대조군 theta, 요구사항·엔진 적격 기록 (2026-11-17~19), 이후 게이트 수정 (2026-11-24~25).
 - 서명된 라이브 픽스처, 엔진 실행 전 등록한 기준 대비 라이브 녹화 재생 (2026-12-16).
 - 브리지의 Q-wire `missing_reason` 전달 및 1단계 거부 참조 기록 (2026-12-16~17).
+- 브리지의 샘플 번호 및 재전송 표시 전달, `--reconnect` 지정 시 MQTT 재연결 (2026-12-25).
+- S12·P4 규칙: 재전송으로 메워진 공백은 방문 불충분 사유에서 제외하고, `plc-stamped`에서는 시작이 관측되지 않은 방문을 불충분으로 판정 (2026-12-25).
+- 코어(`--lineage` 지정 시)와 Flink(매 게이트 실행 시)의 OpenLineage 실행 이벤트 기록 (2026-12-25).
+- 7개 출력 토픽의 ODCS 3.2.0 데이터 계약, 리니지 이벤트에 계약 버전·해시 포함 및 Flink 게이트의 계약 대비 출력 검증 (2026-12-25).
+- 다른 시스템의 기록으로 녹화본을 조립하는 `recordings assemble` (2026-12-27).
 
 **지금·다음**
 - 7단계 Kafka Streams 어댑터 (미착수).
 
 **보류 (재개 조건)**
 - 8~9단계 (위 흐름 참조).
+- `forseti.lineage` 토픽 발행 및 리니지 저장소로 이벤트 전달.
 
 **설계상 하지 않음**
 - 공장 쓰기, 자동 보류·해제, 계보(genealogy), 실제 MES, HA/Kubernetes, Avro/Schema Registry.
@@ -237,6 +267,7 @@ MCP 서버. 도구는 `read_governed` 하나다. 발행된 Bifrost 릴리스에 
 - R01 실행 인스턴스, R02 NCMD 명령 추적 및 계약 (2026-12-15).
 - 실행 인스턴스별 거버넌스 이벤트 원장과 H3 읽기 전용 복구 API (2026-12-16).
 - E05 게이트(NCMD 대상·주체·보류 호출), E07/E08 게이트(트윈 연동 송출 복구·재실행, 서명 프로필), Gradle 테스트 워크플로 (2026-12-15~17).
+- Conductor 엔진에서 게이트가 걸린 블록이 승인 게이트 이후 실행되도록 수정, H3 복구 스냅샷은 키별 최신 실행 세대 유지 (2026-12-22).
 
 **지금·다음**
 - `docs/reference-architecture.md`를 Bifrost를 포함한 현재 구성으로 갱신.
@@ -244,6 +275,40 @@ MCP 서버. 도구는 `read_governed` 하나다. 발행된 Bifrost 릴리스에 
 **보류 (재개 조건)**
 - [Hermod README](https://github.com/yggdrasil-iiot/hermod/blob/main/README.md)에 명시된 후보: PLC 커넥터, 인증서 기반 OPC UA 보안, Double 이외 타입 쓰기, 현장 장비 첫 실행, 게이트 스크립트용 상시 CI, 운영자 사용성 검증.
 - 미검증 가설: 수요, 개발자가 아닌 사람의 saga 작성.
+
+### Sindri
+
+작업지시·점유·품질 사건·자재 계보를 추가만 하는 기록 파일 하나에 남기고 CloudEvents로 내보낸다. Bifrost가 승인한 설비 계층의 위치만 받는다. Python 기반이다.
+
+**최근 완료**
+- 작업지시·스테이션 방문·품질 사건·계보 기록 (2026-12-27).
+- 작업지시에 공구별 체결 프로세스 지정 (2026-12-27).
+- 작업 허가 발급과 Bifrost 명령 제안 공동 서명 (2026-12-27).
+
+**지금·다음**
+- 프레스·차체·도장·의장 네 공정으로 확장.
+
+**설계상 하지 않음**
+- 설비 id 생성.
+- 설비에 직접 명령 전달.
+
+### Idavoll
+
+검사기가 장면과 Bifrost의 현재 릴리스를 대조하고 뷰어가 결과를 3D 화면에 표시한다. 뷰어는 판정하지 않는다.
+
+**최근 완료**
+- USD 결속 검사기와 3D 뷰어 (2026-12-26).
+- 의장 라인 3D 장면 (2026-12-26).
+- Forseti 판정에 따른 품질 문제 되감기 (2026-12-26).
+- 장면 대응표 검사(규칙 2.0.0)와 맞바뀐 설비 보고 (2026-12-26).
+- 작업지시 없는 명령이 거절되는 과정 재생 (2026-12-27).
+
+**지금·다음**
+- 프레스·차체·도장·의장 네 공정 장면.
+
+**설계상 하지 않음**
+- 승인.
+- 설비 제어.
 
 ## 결정 대기
 
