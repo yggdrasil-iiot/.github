@@ -1,5 +1,5 @@
 # Yggdrasil 로드맵
-기준일 2026-12-25.
+기준일 2026-12-27.
 
 ## 이 문서를 읽는 법
 
@@ -26,6 +26,8 @@
 | Vor | MCP 서버 및 에이전트 명령 제안 서명. | [yggdrasil-iiot/vor](https://github.com/yggdrasil-iiot/vor) |
 | Forseti | 공정 샘플과 스테이션 점유 결합, 품질 사고 영향 단위 판정. | [yggdrasil-iiot/forseti](https://github.com/yggdrasil-iiot/forseti) |
 | Hermod | 엔진 중립, 계약 기반 durable saga 플랫폼으로 IT/OT 통합 트랜잭션 관리. | [yggdrasil-iiot/hermod](https://github.com/yggdrasil-iiot/hermod) |
+| Sindri | 작은 MES. 작업지시, 스테이션 점유, 품질 사건, 자재 계보 기록과 작업 허가 발급 | [yggdrasil-iiot/sindri](https://github.com/yggdrasil-iiot/sindri) |
+| Idavoll | 공장 3D 장면(OpenUSD)의 설비가 Bifrost에서 승인된 정의와 맞는지 검사하고 웹 브라우저에서 보여 주는 뷰어 | [yggdrasil-iiot/idavoll](https://github.com/yggdrasil-iiot/idavoll) |
 
 ## 흐름별 현황
 
@@ -46,9 +48,20 @@ Forseti 구현 단계:
 
 [yggdrasil-iiot/yggdrasil-integration](https://github.com/yggdrasil-iiot/yggdrasil-integration)은 `stack-lock.json`에 제품 커밋과 이미지 다이제스트를 고정하고 각 제품의 jar, CLI, HTTP API를 블랙박스로 실행한다. 제품 저장소는 이 저장소를 호출하지 않으며, 이 저장소에는 계약 원본과 제품 코드가 없다. 2026-12-16에는 Bifrost, Muninn, Hermod, 트윈에 걸친 서명 시험 자료 E11이 추가됐다. E12 릴리스 후보는 잠금 하나로 E01~E11 11개 항목을 실행하며, 2026-12-20에 갱신한 잠금(Tyr·Bifrost P4-F D단계)에서는 E02 교차 연결을 포함해 11개 항목이 모두 통과한다.
 
+게이트 세 개를 추가했다 (2026-12-27). E14는 Sindri가 내보낸 기록으로 Forseti가 영향 차량을 판정하는 경로를 확인한다. E15는 작업지시가 없는 체결 프로그램 변경 명령을 Heimdall이 거절하고, 작업지시가 있으면 적용하는지 확인한다. E16은 체결기 100대 라인을 설비 대장에서 시작해 명령이 적용되는 상태까지 올리고, 걸린 시간과 사람이 고친 칸 수를 기록한다.
+
+사이트 도입:
+
+라인 하나를 올리는 순서는 다음과 같다.
+
+1. Tyr이 설비 대장(CSV)과 설비 유형 정의로 제출 묶음을 만든다.
+2. Mimir의 `preflight`가 묶음을 실행 중인 서버와 대조해 틀린 주소와 인증서를 짚는다.
+3. Bifrost가 승인하고 발행한다.
+4. Bifrost의 `gates edge-kit`이 발행본에서 엣지 설치 폴더를 만들고 점검한다. 권한 표는 빈 채로 나오며 사람이 채운다.
+
 Tyr 종료:
 
-Tyr는 2026-12-20에 P4-F A~D단계를 마쳤고, 2026-12-21에 개발을 중단했다. 계획에 남은 미결 항목은 실제 제품 자료나 실제 현장·운영 환경이 필요하거나 범위 밖으로 남겨 둔 일반화 항목이어서 일부러 열어 두었다. 자세한 내용은 [docs/CLOSURE.md](https://github.com/yggdrasil-iiot/tyr/blob/main/docs/CLOSURE.md)에 있다.
+Tyr는 2026-12-20에 P4-F A~D단계를 마쳤고, 2026-12-21에 개발을 중단했다. 계획에 남은 미결 항목은 실제 제품 자료나 실제 현장·운영 환경이 필요하거나 범위 밖으로 남겨 둔 일반화 항목이어서 일부러 열어 두었다. 자세한 내용은 [docs/CLOSURE.md](https://github.com/yggdrasil-iiot/tyr/blob/main/docs/CLOSURE.md)에 있다. 종료 뒤 매핑 계약 2.30.0·2.31.0 지원과 설비 대장에서 라인 작업본을 만드는 명령을 추가했다 (2026-12-26~27).
 
 ## 제품별 로드맵
 
@@ -69,6 +82,10 @@ Tyr는 2026-12-20에 P4-F A~D단계를 마쳤고, 2026-12-21에 개발을 중단
 - B2 서명 픽스처 생성기: 서명된 Muninn UDT·계층 픽스처, HiveMQ CE 고정 (2026-12-15~17).
 - Huginn 연동 케이스 HU-01·HU-02, 합성 캡처와 CI (2026-12-16).
 - Tyr 매핑 계약 2.28.0·2.29.0: Tyr 해석 근거 수신과 자체 코드 검증, 지원 규칙으로 2.29.0 허용 (P4-F D2a, D2b) (2026-12-17~20).
+- 매핑 계약 2.30.0 장면 대응표(`scene-binding`) (2026-12-26).
+- 매핑 계약 2.31.0 작업지시 요구, 명령 제안 v3, 작업지시 없는 명령을 `command.workorder.required`로 거절하는 게이트 (2026-12-27).
+- 명령 판정 속도 개선 및 동시 명령을 대상 설비별로 처리하는 Heimdall 수정 (2026-12-27).
+- 발행본에서 엣지 설치 폴더를 만드는 `gates edge-kit`, [docs/EDGE-KIT.md](https://github.com/yggdrasil-iiot/bifrost/blob/main/docs/EDGE-KIT.md) (2026-12-27).
 
 **지금·다음**
 - Forseti 9단계 문서(`ENTERPRISE.md`, `INTEGRATION.md`).
@@ -104,6 +121,7 @@ Tyr는 2026-12-20에 P4-F A~D단계를 마쳤고, 2026-12-21에 개발을 중단
 - 모르는 제품 버전 거부(`--product-version`), 브라우징 시 NodeId와 namespace URI 보존 (2026-10-30).
 - [VENDOR-INTERPRETATION.md](https://github.com/yggdrasil-iiot/mimir/blob/master/docs/VENDOR-INTERPRETATION.md)에 제3자 내보내기 10건의 정확도 공개.
 - MI-01과 MI-02의 Mimir 측 P2 회귀 게이트 `scripts/run-p2-regression-gate.sh`, CI 마지막 단계 실행 (2026-12-16~17).
+- 제출 묶음을 실행 중인 OPC UA 서버와 대조하는 `preflight` (2026-12-27).
 
 **지금·다음**
 - Bifrost와의 대사 연결.
@@ -130,6 +148,8 @@ PLC별 접근 정의와 상위 의미의 매핑을 작성하고 검토하는 작
 - 제출 시 미지원 시간 정책 거부, Mimir·Tyr 간 E02 발행 체인 검증 (2026-12-16~17).
 - P4-F A~D단계: 해석 사이드카, 생성 계약 2.3.0~2.16.0, 해석·체인 화면, 와이어 2.29.0 해석 근거, 저장된 후보 1건 채택·제출 (2026-12-17~20).
 - 종료 기록 [docs/CLOSURE.md](https://github.com/yggdrasil-iiot/tyr/blob/main/docs/CLOSURE.md) (2026-12-21).
+- 매핑 계약 2.30.0·2.31.0 지원 (2026-12-26~27).
+- 설비 대장에서 라인 작업본과 제출 묶음 생성 (2026-12-27).
 
 **보류 (재개 조건)**
 - P4-F E단계(제품 해석기, Mimir 작업)와 F단계(현장 가치 검증) (재개 조건: 실제 제품 자료와 현장).
@@ -223,6 +243,7 @@ MCP 서버. 도구는 `read_governed` 하나다. 발행된 Bifrost 릴리스에 
 - S12·P4 규칙: 재전송으로 메워진 공백은 방문 불충분 사유에서 제외하고, `plc-stamped`에서는 시작이 관측되지 않은 방문을 불충분으로 판정 (2026-12-25).
 - 코어(`--lineage` 지정 시)와 Flink(매 게이트 실행 시)의 OpenLineage 실행 이벤트 기록 (2026-12-25).
 - 7개 출력 토픽의 ODCS 3.2.0 데이터 계약, 리니지 이벤트에 계약 버전·해시 포함 및 Flink 게이트의 계약 대비 출력 검증 (2026-12-25).
+- 다른 시스템의 기록으로 녹화본을 조립하는 `recordings assemble` (2026-12-27).
 
 **지금·다음**
 - 7단계 Kafka Streams 어댑터 (미착수).
@@ -254,6 +275,40 @@ MCP 서버. 도구는 `read_governed` 하나다. 발행된 Bifrost 릴리스에 
 **보류 (재개 조건)**
 - [Hermod README](https://github.com/yggdrasil-iiot/hermod/blob/main/README.md)에 명시된 후보: PLC 커넥터, 인증서 기반 OPC UA 보안, Double 이외 타입 쓰기, 현장 장비 첫 실행, 게이트 스크립트용 상시 CI, 운영자 사용성 검증.
 - 미검증 가설: 수요, 개발자가 아닌 사람의 saga 작성.
+
+### Sindri
+
+작업지시·점유·품질 사건·자재 계보를 추가만 하는 기록 파일 하나에 남기고 CloudEvents로 내보낸다. Bifrost가 승인한 설비 계층의 위치만 받는다. Python 기반이다.
+
+**최근 완료**
+- 작업지시·스테이션 방문·품질 사건·계보 기록 (2026-12-27).
+- 작업지시에 공구별 체결 프로세스 지정 (2026-12-27).
+- 작업 허가 발급과 Bifrost 명령 제안 공동 서명 (2026-12-27).
+
+**지금·다음**
+- 프레스·차체·도장·의장 네 공정으로 확장.
+
+**설계상 하지 않음**
+- 설비 id 생성.
+- 설비에 직접 명령 전달.
+
+### Idavoll
+
+검사기가 장면과 Bifrost의 현재 릴리스를 대조하고 뷰어가 결과를 3D 화면에 표시한다. 뷰어는 판정하지 않는다.
+
+**최근 완료**
+- USD 결속 검사기와 3D 뷰어 (2026-12-26).
+- 의장 라인 3D 장면 (2026-12-26).
+- Forseti 판정에 따른 품질 문제 되감기 (2026-12-26).
+- 장면 대응표 검사(규칙 2.0.0)와 맞바뀐 설비 보고 (2026-12-26).
+- 작업지시 없는 명령이 거절되는 과정 재생 (2026-12-27).
+
+**지금·다음**
+- 프레스·차체·도장·의장 네 공정 장면.
+
+**설계상 하지 않음**
+- 승인.
+- 설비 제어.
 
 ## 결정 대기
 
