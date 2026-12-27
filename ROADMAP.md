@@ -324,9 +324,7 @@ MCP 서버. 도구는 `read_governed` 하나다. 발행된 Bifrost 릴리스에 
 - 태그 이력 패널 추가 (2026-12-27).
 - 공장 전체 품질 사건 보기 추가 (2026-12-27).
 - 고유 주소를 가진 장면 다섯 개(막힌 명령, 바뀐 정의, 품질 추적, 선언에 없는 통신, 트윈과 다른 보관장)와 장면별 영상 녹화 도구 추가 (2026-12-27).
-
-**지금·다음**
-- 장면 공개.
+- [뷰어 공개 사이트](https://yggdrasil-iiot.github.io/idavoll/)와 [장면 영상 다섯 편](https://github.com/yggdrasil-iiot/idavoll/releases/tag/scene-videos-1) 공개 (2026-12-27).
 
 **설계상 하지 않음**
 - 승인.
