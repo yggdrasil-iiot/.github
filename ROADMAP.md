@@ -366,13 +366,17 @@ MCP 서버. 도구는 `read_governed` 하나다. 발행된 Bifrost 릴리스에 
 
 ### 배포 (여러 제품 공통)
 
-서비스를 컨테이너 이미지로 만들어 Kubernetes에 올리는 여러 제품 공통 작업이다. 지금 있는 이미지 정의는 Heimdall의 Dockerfile 하나이고, Kubernetes 매니페스트는 아직 없다.
+서비스를 컨테이너 이미지로 만들어 Kubernetes에 올리는 여러 제품 공통 작업이다. 매니페스트는 `yggdrasil-integration`의 `deploy/`에 kustomize로 두고, 게이트 E29가 CI의 kind 클러스터에서 돌린다.
+
+**최근 완료**
+- 트윈, `muninn-confirm`, Forseti 브리지의 이미지와 매니페스트.
+- Heimdall과 Muninn. 서명 키는 Secret에, 명령 원장과 재전송용 저장소는 볼륨에 두어 파드가 죽어도 남는다.
+- Hermod의 워커와 제어 화면. Temporal과 Postgres는 시험용 컨테이너로 함께 띄운다.
+- 게이트 E29. 기존 게이트 E23, E25, E27을 같은 검사로 클러스터에서 돌리고, 파드를 죽인 뒤 원장과 저장소가 남는지 볼륨 없는 대조와 함께 확인한다.
 
 **지금·다음**
-- 트윈, muninn-confirm, Forseti 브리지의 컨테이너 이미지와 Kubernetes 매니페스트 (미착수).
-- Heimdall과 Muninn 배포: 서명 키, 명령 원장, 재전송용 저장소를 재시작 뒤에도 유지 (미착수).
-- Hermod 배포: 워크플로 엔진과 데이터베이스 포함 (미착수).
-- 합성 설비로 명령 차단부터 값 수집까지 클러스터 위에서 확인하는 게이트 (미착수).
+- Hermod를 둘 이상 띄우는 구성 (미착수).
+- 사이트별 kustomization을 도입 도구로 만들기 (미착수).
 
 ## 결정 대기
 
